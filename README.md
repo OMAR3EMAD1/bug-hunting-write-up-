@@ -1,19 +1,39 @@
-# bug-hunting-write-up-
-this is write up of vuln i found in a real website .
+### Vulnerability Description
 
-| **نوع الثغرة** | Missing Security Header (CSP) |
-| **OWASP Category** | A05:2021 - Security Misconfiguration |
-| **CWE** | CWE-693: Protection Mechanism Failure |
+During my security assessment, I identified that the target website does not implement the Content-Security-Policy (CSP) HTTP response header.
 
-while my researche i found a security header missing in this website (content security policy (csp))
-Without this header, the browser trusts any An external source is loading resources, allowing attackers to steal sessions and launch attacks such as clickjacking 
+CSP is a browser security mechanism that helps mitigate several types of attacks, including certain Cross-Site Scripting (XSS) attacks and unauthorized resource loading.
 
-poc :
+The absence of this header reduces the website's defense-in-depth security.
 
-<!DOCTYPE html>
-<html>
-<body>
-  ##*<h1>Test For Clickjacking</h1>
-  <iframe src="https://examble.com/" width="800" height="600"></iframe>
-</body>
-</html>
+However, the absence of CSP alone does not prove that the website is vulnerable to session theft or Clickjacking. Further testing is required to determine the actual security impact.
+
+### Proof of Concept
+
+I used an HTML iframe to perform an initial framing test:
+
+```html
+<iframe
+    src="https://TARGET-DOMAIN/"
+    width="800"
+    height="600">
+</iframe>
+```
+
+### Security Impact
+
+The missing CSP header represents a security hardening weakness.
+
+If the website also lacks appropriate anti-framing protections, such as `X-Frame-Options` or CSP `frame-ancestors`, it may be possible to embed the website in an external page.
+
+Actual Clickjacking impact depends on whether sensitive user actions can be triggered through this framing behavior.
+
+### Recommendation
+
+Implement a suitable Content-Security-Policy header based on the application's requirements.
+
+For clickjacking protection, configure:
+
+- CSP `frame-ancestors`.
+- `X-Frame-Options` as a legacy compatibility measure.
+
